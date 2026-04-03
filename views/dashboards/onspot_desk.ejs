@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>On-Spot Desk | Xenathon</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700;900&display=swap'); body { font-family: 'Space Grotesk', sans-serif; }</style>
+</head>
+<body class="bg-[#020617] text-slate-200 flex min-h-screen">
+    <%- include('../partials/sidebar') %>
+    <main class="flex-1 p-8 overflow-y-auto">
+        <header class="mb-10 flex justify-between items-center">
+            <div>
+                <h1 class="text-4xl font-black text-white tracking-tight">On-Spot Desk 🏢</h1>
+                <p class="text-slate-400">Walk-in registrations with Dynamic Pricing.</p>
+            </div>
+            <a href="/fest/onspot-registrations" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl font-bold transition shadow-lg">View Data →</a>
+        </header>
+
+        <div class="max-w-4xl mx-auto bg-[#0f172a] p-10 rounded-[2.5rem] border border-slate-800 shadow-2xl">
+            <div class="flex justify-between items-center mb-8 border-b border-slate-700 pb-6">
+                <h2 class="text-2xl font-bold text-white">New Registration</h2>
+                <span id="totalDisplay" class="text-4xl font-black text-green-400 transition-all">₹0</span>
+            </div>
+            
+            <form id="onspotForm" class="space-y-6">
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase ml-1">Event</label>
+                        <select id="eventId" class="w-full bg-[#1e293b] p-4 rounded-xl border border-slate-700 text-white cursor-pointer" required>
+                            <option value="" disabled selected>Select Event...</option>
+                            <% events.forEach(evt => { %>
+                                <option value="<%= evt._id %>" 
+                                        data-max="<%= evt.maxParticipants %>"
+                                        data-type="<%= evt.pricingType || 'per_head' %>"
+                                        data-price="<%= evt.price || 0 %>"
+                                        data-t1max="<%= evt.tier1Max || 3 %>"
+                                        data-t1price="<%= evt.tier1Price || 0 %>"
+                                        data-t2price="<%= evt.tier2Price || 0 %>">
+                                    <%= evt.title %>
+                                </option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 uppercase ml-1">Team Name</label>
+                        <input type="text" id="teamName" class="w-full bg-[#1e293b] p-4 rounded-xl border border-slate-700 text-white" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <input type="text" id="tl_name" placeholder="Team Leader Name" class="bg-[#1e293b] p-4 rounded-xl border border-slate-700 text-white" required>
+                    <input type="email" id="email" placeholder="TL Email" class="bg-[#1e293b] p-4 rounded-xl border border-slate-700 text-white" required>
+                    <input type="text" id="college" placeholder="College Name" class="bg-[#1e293b] p-4 rounded-xl border border-slate-700 text-white" required>
+                    <input type="text" id="phone" placeholder="Phone Number" class="bg-[#1e293b] p-4 rounded-xl border border-slate-700 text-white" required>
+                </div>
+
+                <div id="teamSection" class="hidden p-6 bg-slate-800/30 rounded-2xl border border-dashed border-slate-600 space-y-4">
+                    <input type="number" id="participantCount" min="1" max="5" value="1" class="w-full bg-[#1e293b] p-3 rounded-xl border border-slate-700 text-white">
+                    <textarea id="otherMembers" placeholder="Other Members (Comma Separated)" class="w-full bg-[#1e293b] p-3 rounded-xl border border-slate-700 text-white resize-none"></textarea>
+                </div>
+
+                <div class="bg-purple-900/10 p-6 rounded-2xl border border-purple-500/30">
+                    <label class="text-xs font-bold text-purple-400 uppercase">Payment Method</label>
+                    <select id="paymentMode" class="w-full bg-[#1e293b] p-4 rounded-xl border border-purple-500 text-white font-bold mt-2 cursor-pointer">
+                        <option value="CASH">💵 CASH / EXTERNAL UPI</option>
+                        <option value="RAZORPAY">⚡ RAZORPAY GATEWAY</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="submitBtn" class="w-full py-5 bg-blue-600 text-white font-black text-xl rounded-2xl hover:bg-blue-500 transition shadow-2xl disabled:opacity-50">PUNCH ENTRY & GET RECEIPT</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        const eventSelect = document.getElementById('eventId');
+        const countInput = document.getElementById('participantCount');
+        const totalDisplay = document.getElementById('totalDisplay');
+        const submitBtn = document.getElementById('submitBtn');
+        const teamSection = document.getElementById('teamSection');
+        
+        let currentTotal = 0;
+
+        // THE UNIVERSAL PRICING CALCULATOR (Frontend)
+        function updatePriceDisplay() {
+            if(eventSelect.selectedIndex <= 0) return;
+            const opt = eventSelect.options[eventSelect.selectedIndex];
+            
+            const count = parseInt(countInput.value) || 1;
+            const max = parseInt(opt.dataset.max) || 1;
+            const absoluteMax = Math.min(max, 5); 
+
+            if(count > absoluteMax) {
+                countInput.value = absoluteMax;
+                alert(`Maximum ${absoluteMax} members allowed!`);
+            }
+
+            const pType = opt.dataset.type;
+            
+            if (pType === 'team_tiers') {
+                const t1Max = parseInt(opt.dataset.t1max);
+                const t1Price = parseInt(opt.dataset.t1price);
+                const t2Price = parseInt(opt.dataset.t2price);
+                
+                // Tier Logic Application
+                if (parseInt(countInput.value) <= t1Max) {
+                    currentTotal = t1Price;
+                } else {
+                    currentTotal = t2Price;
+                }
+            } else {
+                // Normal Per Head Logic
+                currentTotal = parseInt(opt.dataset.price) * (parseInt(countInput.value) || 1);
+            }
+
+            totalDisplay.innerText = `₹${currentTotal}`;
+        }
+
+        eventSelect.addEventListener('change', function() {
+            const max = parseInt(this.options[this.selectedIndex].dataset.max) || 1;
+            if (Math.min(max, 5) > 1) {
+                teamSection.classList.remove('hidden');
+                countInput.max = Math.min(max, 5);
+            } else {
+                teamSection.classList.add('hidden');
+                countInput.value = 1;
+                document.getElementById('otherMembers').value = '';
+            }
+            updatePriceDisplay();
+        });
+
+        countInput.addEventListener('input', updatePriceDisplay);
+
+        document.getElementById('onspotForm').onsubmit = async (e) => {
+            e.preventDefault();
+            submitBtn.innerText = "Processing..."; submitBtn.disabled = true;
+            
+            const mode = document.getElementById('paymentMode').value;
+            const regData = {
+                eventId: eventSelect.value, teamName: document.getElementById('teamName').value, tl_name: document.getElementById('tl_name').value,
+                email: document.getElementById('email').value, college: document.getElementById('college').value, phone: document.getElementById('phone').value,
+                participantCount: countInput.value, otherMembers: document.getElementById('otherMembers').value, amount: currentTotal 
+            };
+
+            try {
+                if (mode === 'CASH') {
+                    const res = await fetch('/fest/onspot-verify-save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paymentMode: 'CASH', regData }) });
+                    const data = await res.json();
+                    if(data.success) window.location.href = '/success?code=' + data.teamCode;
+                    else { alert("Error saving cash entry!"); submitBtn.innerText = "PUNCH ENTRY & GET RECEIPT"; submitBtn.disabled = false; }
+                } else {
+                    const orderRes = await fetch('/fest/onspot-create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eventId: regData.eventId, participantCount: regData.participantCount }) });
+                    const orderData = await orderRes.json();
+                    
+                    const options = {
+                        key: "<%= process.env.RAZORPAY_KEY_ID %>", amount: orderData.order.amount, currency: "INR", name: "Desk Payment", order_id: orderData.order.id, theme: { color: "#9333ea" },
+                        handler: async (response) => {
+                            submitBtn.innerText = "Verifying Payment...";
+                            const verifyRes = await fetch('/fest/onspot-verify-save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paymentMode: 'RAZORPAY', ...response, regData }) });
+                            const verifyData = await verifyRes.json();
+                            if(verifyData.success) window.location.href = '/success?code=' + verifyData.teamCode;
+                            else { alert("Verification failed!"); submitBtn.innerText = "PUNCH ENTRY & GET RECEIPT"; submitBtn.disabled = false; }
+                        },
+                        modal: { ondismiss: function() { submitBtn.innerText = "PUNCH ENTRY & GET RECEIPT"; submitBtn.disabled = false; } }
+                    };
+                    const rzp = new Razorpay(options);
+                    rzp.on('payment.failed', function (res){ alert("Failed: " + res.error.description); submitBtn.innerText = "PUNCH ENTRY & GET RECEIPT"; submitBtn.disabled = false; });
+                    rzp.open();
+                }
+            } catch (err) {
+                alert("Server issue ustad! Refresh karke wapas try karo.");
+                submitBtn.innerText = "PUNCH ENTRY & GET RECEIPT"; submitBtn.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>

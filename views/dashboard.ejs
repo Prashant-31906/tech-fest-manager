@@ -1,0 +1,27 @@
+<link rel="stylesheet" href="/css/style.css">
+<div class="max-w-4xl mx-auto mt-10 p-6 bg-white rounded-lg shadow-xl">
+    <% if (!user.festId) { %>
+        <h1 class="text-3xl font-bold text-center mb-8">Welcome, <%= user.displayName %>!</h1>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="p-6 border-2 border-dashed border-blue-500 rounded-xl hover:bg-blue-50 transition">
+                <h2 class="text-xl font-semibold mb-4">Organize a Tech Fest</h2>
+                <form action="/fest/create" method="POST">
+                    <input type="text" name="festName" placeholder="Fest Name (e.g. Advitya 2026)" class="w-full p-2 mb-3 border rounded" required>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded font-bold">Create Fest</button>
+                </form>
+            </div>
+
+            <div class="p-6 border-2 border-dashed border-green-500 rounded-xl hover:bg-green-50 transition">
+                <h2 class="text-xl font-semibold mb-4">Join as a Team Member</h2>
+                <form action="/fest/join" method="POST">
+                    <input type="text" name="festId" placeholder="Enter Fest ID" class="w-full p-2 mb-3 border rounded" required>
+                    <button type="submit" class="w-full bg-green-600 text-white py-2 rounded font-bold">Join Fest</button>
+                </form>
+            </div>
+        </div>
+    <% } else { %>
+        <h1 class="text-2xl font-bold">Fest: <%= user.festId %></h1>
+        <p>Your Role: <span class="uppercase text-blue-600 font-bold"><%= user.role %></span></p>
+        <hr class="my-4">
+        <% } %>
+</div>

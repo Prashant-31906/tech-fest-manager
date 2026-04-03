@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful | Xenathon 2k26</title>
+     <link rel="stylesheet" href="/css/style.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700;900&display=swap');
+        body { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#020617] text-slate-200 min-h-screen flex items-center justify-center p-4">
+
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-green-500/20 blur-[120px] rounded-full pointer-events-none"></div>
+
+    <div class="w-full max-w-lg bg-[#0f172a] rounded-[2.5rem] border border-slate-800 shadow-2xl relative overflow-hidden z-10">
+        
+        <div class="h-3 w-full bg-gradient-to-r from-green-400 to-emerald-600"></div>
+        
+        <div class="p-8 md:p-10 text-center">
+            
+            <div class="w-24 h-24 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-6 border-4 border-green-500/30">
+                <svg class="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+
+            <h1 class="text-4xl font-black text-white mb-2 tracking-tight">Payment Successful!</h1>
+            <p class="text-slate-400 text-sm mb-8">You are officially registered for Xenathon 2k26.</p>
+
+            <div class="bg-[#1e293b] rounded-2xl p-6 text-left mb-8 border border-slate-700 shadow-inner">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">Registration Receipt</p>
+                
+                <div class="space-y-4 text-sm">
+                    <div class="flex justify-between items-center border-b border-slate-700/50 pb-3">
+                        <span class="text-slate-400">Event</span>
+                        <span class="font-bold text-white text-right"><%= reg.eventId.title %></span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-slate-700/50 pb-3">
+                        <span class="text-slate-400">Team / Leader</span>
+                        <span class="font-bold text-white text-right"><%= reg.teamName %> <br><span class="text-xs text-slate-500"><%= reg.participants[0].name %></span></span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-slate-700/50 pb-3">
+                        <span class="text-slate-400">Total Participants</span>
+                        <span class="font-bold text-white"><%= reg.participantCount %></span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-slate-700/50 pb-3">
+                        <span class="text-slate-400">Amount Paid</span>
+                        <span class="font-black text-green-400">₹<%= reg.amount %></span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-slate-400">Transaction ID</span>
+                        <span class="font-mono font-bold text-blue-400 text-xs"><%= reg.paymentId || reg.orderId %></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <p class="text-xs text-slate-500 uppercase tracking-widest font-bold mb-2">Your Unique Team Code</p>
+                <div class="bg-blue-600/10 border border-blue-500/30 rounded-xl p-4 inline-block px-8">
+                    <span class="text-3xl font-black font-mono text-blue-400 tracking-widest"><%= reg.teamCode %></span>
+                </div>
+                <p class="text-xs text-slate-400 mt-3">Please keep this code safe. It will be required for claiming tickets and entry.</p>
+            </div>
+
+            <div class="flex flex-col space-y-3">
+                <a href="/claim/<%= reg.teamCode %>" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-4 rounded-xl shadow-lg shadow-blue-900/20 transition active:scale-95 text-lg">
+                    CLAIM QR TICKETS NOW
+                </a>
+                <a href="/" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-4 rounded-xl transition">
+                    Return to Home
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

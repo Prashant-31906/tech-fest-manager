@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>On-Spot Records | Xenathon</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-[#020617] text-slate-200 flex min-h-screen">
+    <%- include('../partials/sidebar') %>
+    <main class="flex-1 p-8 overflow-y-auto">
+        <header class="mb-8 flex justify-between items-end">
+            <div>
+                <h1 class="text-4xl font-black text-white tracking-tight">On-Spot Data Desk 📊</h1>
+                <p class="text-slate-400">Manage all registrations done at the physical desk.</p>
+            </div>
+            <div class="flex gap-4">
+                <a href="/fest/onspot-desk" class="bg-slate-800 hover:bg-slate-700 text-white px-6 py-3 rounded-xl font-bold transition border border-slate-700">+ New Entry</a>
+                <button onclick="exportTableToCSV('OnSpot_Data.csv')" class="bg-green-600 hover:bg-green-500 text-white px-6 py-3 rounded-xl font-bold transition shadow-lg">Download Excel</button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-[#0f172a] p-6 rounded-2xl border border-slate-800">
+                <p class="text-slate-500 text-xs font-bold uppercase">Desk Participants</p>
+                <h3 class="text-3xl font-black text-white"><%= totalParticipants %></h3>
+            </div>
+            <div class="bg-[#0f172a] p-6 rounded-2xl border border-green-500/20">
+                <p class="text-green-500 text-xs font-bold uppercase">Checked In</p>
+                <h3 class="text-3xl font-black text-green-400"><%= checkedInCount %></h3>
+            </div>
+            <div class="bg-[#0f172a] p-6 rounded-2xl border border-slate-800">
+                <p class="text-slate-500 text-xs font-bold uppercase">Desk Revenue</p>
+                <h3 class="text-3xl font-black text-blue-500">₹<%= totalRevenue %></h3>
+            </div>
+            <div class="bg-[#0f172a] p-6 rounded-2xl border border-slate-800">
+                <p class="text-slate-500 text-xs font-bold uppercase">Colleges</p>
+                <h3 class="text-3xl font-black text-white"><%= totalColleges %></h3>
+            </div>
+        </div>
+
+        <div class="bg-[#0f172a] p-4 rounded-2xl border border-slate-800 mb-6 flex gap-4">
+            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="🔍 Search On-Spot Records..." class="flex-1 bg-[#1e293b] p-3 rounded-xl border border-slate-700 outline-none text-white text-sm">
+            <select id="eventFilter" onchange="filterTable()" class="bg-[#1e293b] p-3 rounded-xl border border-slate-700 text-white text-sm">
+                <option value="">All Events</option>
+                <% [...new Set(regs.map(r => r.eventId ? r.eventId.title : 'Deleted'))].forEach(evt => { %>
+                    <option value="<%= evt %>"><%= evt %></option>
+                <% }) %>
+            </select>
+        </div>
+
+        <div class="bg-[#0f172a] rounded-[2rem] border border-slate-800 overflow-hidden shadow-2xl overflow-x-auto">
+            <table class="w-full text-left whitespace-nowrap" id="regTable">
+                <thead class="bg-slate-800/50">
+                    <tr>
+                        <th class="p-4 text-xs font-bold text-slate-400 uppercase">Code</th>
+                        <th class="p-4 text-xs font-bold text-slate-400 uppercase">Members & Status</th>
+                        <th class="p-4 text-xs font-bold text-slate-400 uppercase">College</th>
+                        <th class="p-4 text-xs font-bold text-slate-400 uppercase">Event</th>
+                        <th class="p-4 text-xs font-bold text-slate-400 uppercase">Payment Info</th>
+                        <th class="p-4 text-xs font-bold text-slate-400 uppercase text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800 text-sm">
+                    <% regs.forEach(reg => { %>
+                    <tr class="hover:bg-slate-800/30 transition">
+                        <td class="p-4 font-mono text-purple-400 font-bold"><%= reg.teamCode %></td>
+                        <td class="p-4">
+                            <% reg.participants.forEach((m, i) => { %>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <div class="w-2 h-2 rounded-full <%= m.isCheckedIn ? 'bg-green-500 shadow-[0_0_8px_green]' : 'bg-slate-600' %>"></div>
+                                    <span class="text-white font-bold"><%= m.name %></span>
+                                    <% if (i === 0) { %><span class="bg-blue-600 px-1.5 py-0.5 rounded text-[8px] uppercase font-black text-white ml-1">TL</span><% } %>
+                                </div>
+                            <% }) %>
+                        </td>
+                        <td class="p-4 text-slate-300"><%= reg.college %></td>
+                        <td class="p-4 text-slate-300"><%= reg.eventId ? reg.eventId.title : 'Deleted' %></td>
+                        <td class="p-4">
+                            <p class="text-green-400 font-black">₹<%= reg.amount %></p>
+                            <p class="text-[9px] text-slate-500 font-mono mt-1"><%= reg.paymentId %></p>
+                        </td>
+                        <td class="p-4 text-center">
+                            <button 
+                                data-id="<%= reg._id %>" 
+                                data-participants="<%= encodeURIComponent(JSON.stringify(reg.participants)) %>"
+                                data-email="<%= reg.participants[0].email %>"
+                                data-phone="<%= reg.phone %>"
+                                data-college="<%= reg.college %>"
+                                onclick="openEditModal(this)" 
+                                class="bg-blue-600/20 text-blue-400 border border-blue-500/30 px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-600 hover:text-white transition shadow-sm">
+                                Edit
+                            </button>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div id="editModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm items-center justify-center z-50">
+        <div class="bg-[#0f172a] p-8 rounded-3xl border border-slate-700 w-full max-w-md shadow-2xl transform scale-95 transition-transform max-h-[90vh] overflow-y-auto" id="modalBox">
+            <h2 class="text-2xl font-black text-white mb-4">Edit Team Details</h2>
+            <form id="editForm" method="POST" class="space-y-4">
+                
+                <div id="participantsContainer" class="space-y-3 bg-[#1e293b]/50 p-4 rounded-2xl border border-slate-700">
+                    </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase ml-1">TL Email</label>
+                    <input type="email" name="email" id="m_email" class="w-full bg-[#1e293b] p-3 rounded-xl border border-slate-700 text-white outline-none focus:border-purple-500" required>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase ml-1">Phone Number</label>
+                    <input type="text" name="phone" id="m_phone" class="w-full bg-[#1e293b] p-3 rounded-xl border border-slate-700 text-white outline-none focus:border-purple-500" required>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase ml-1">College Name</label>
+                    <input type="text" name="college" id="m_college" class="w-full bg-[#1e293b] p-3 rounded-xl border border-slate-700 text-white outline-none focus:border-purple-500" required>
+                </div>
+                
+                <div class="flex gap-4 pt-4 border-t border-slate-800">
+                    <button type="submit" class="flex-1 bg-purple-600 hover:bg-purple-500 py-3 rounded-xl text-white font-bold transition">Save Changes</button>
+                    <button type="button" onclick="closeEditModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 py-3 rounded-xl text-white font-bold transition">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function filterTable() {
+            let search = document.getElementById("searchInput").value.toLowerCase();
+            let event = document.getElementById("eventFilter").value.toLowerCase();
+            let tr = document.getElementById("regTable").getElementsByTagName("tr");
+            for (let i = 1; i < tr.length; i++) {
+                let text = tr[i].textContent.toLowerCase();
+                let eventText = tr[i].getElementsByTagName("td")[3].textContent.toLowerCase();
+                tr[i].style.display = (text.includes(search) && (event === "" || eventText.includes(event))) ? "" : "none";
+            }
+        }
+
+        function exportTableToCSV(filename) {
+            let csv = [];
+            let rows = document.querySelectorAll("#regTable tr");
+            for (let i = 0; i < rows.length; i++) {
+                let row = [], cols = rows[i].querySelectorAll("td, th");
+                // Don't include the 'Action' column (last column)
+                for (let j = 0; j < cols.length - 1; j++) {
+                    let text = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, " "); 
+                    row.push('"' + text.trim() + '"');
+                }
+                csv.push(row.join(","));
+            }
+            let downloadLink = document.createElement("a");
+            downloadLink.download = filename;
+            downloadLink.href = window.URL.createObjectURL(new Blob([csv.join("\n")], {type: "text/csv"}));
+            downloadLink.click();
+        }
+
+        // EDIT MODAL LOGIC
+        function openEditModal(btn) {
+            const modal = document.getElementById('editModal');
+            const box = document.getElementById('modalBox');
+            const partContainer = document.getElementById('participantsContainer');
+            
+            document.getElementById('editForm').action = `/fest/edit-registration/${btn.getAttribute('data-id')}`;
+            document.getElementById('m_email').value = btn.getAttribute('data-email');
+            document.getElementById('m_phone').value = btn.getAttribute('data-phone');
+            document.getElementById('m_college').value = btn.getAttribute('data-college');
+            
+            const participants = JSON.parse(decodeURIComponent(btn.getAttribute('data-participants')));
+            partContainer.innerHTML = ''; 
+
+            participants.forEach((p, index) => {
+                const label = index === 0 ? 'TL Name' : `Member ${index + 1}`;
+                const isRequired = index === 0 ? 'required' : '';
+                partContainer.innerHTML += `
+                    <div>
+                        <label class="text-[10px] font-bold ${index === 0 ? 'text-purple-400' : 'text-slate-500'} uppercase ml-1">${label}</label>
+                        <input type="text" name="participantNames" value="${p.name}" class="w-full bg-[#0f172a] p-3 rounded-xl border border-slate-700 text-white outline-none focus:border-purple-500" ${isRequired}>
+                    </div>
+                `;
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => { box.classList.remove('scale-95'); box.classList.add('scale-100'); }, 10);
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('editModal');
+            const box = document.getElementById('modalBox');
+            box.classList.remove('scale-100'); box.classList.add('scale-95');
+            setTimeout(() => { modal.classList.remove('flex'); modal.classList.add('hidden'); }, 150);
+        }
+    </script>
+</body>
+</html>

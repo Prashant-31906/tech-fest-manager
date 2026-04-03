@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Events | Xenathon</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700;900&display=swap'); 
+        body { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#020617] text-slate-200 flex min-h-screen">
+    <%- include('../partials/sidebar') %>
+    
+    <main class="flex-1 p-8 overflow-y-auto relative">
+        <header class="mb-10">
+            <h1 class="text-4xl font-black text-white tracking-tight">Event Controls 🎭</h1>
+        </header>
+
+        <div class="bg-[#0f172a] p-8 rounded-[2rem] border border-slate-800 shadow-2xl mb-10 max-w-4xl">
+            <h2 class="text-2xl font-bold text-blue-400 mb-6 tracking-tight">✨ Launch New Event</h2>
+            <form action="/fest/events/add" method="POST" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <input type="text" name="title" placeholder="Event Title" class="w-full bg-[#1e293b] p-4 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500" required>
+                    <select name="type" id="cType" class="w-full bg-[#1e293b] p-4 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500" required>
+                        <option value="solo">Solo Event</option>
+                        <option value="group">Group / Team Event</option>
+                    </select>
+                </div>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-xl font-black w-full text-lg shadow-lg">CREATE EVENT</button>
+            </form>
+        </div>
+        
+        <div class="bg-[#0f172a] rounded-[2rem] border border-slate-800 overflow-hidden shadow-2xl">
+            <table class="w-full text-left whitespace-nowrap">
+                <thead class="bg-slate-800/80 border-b border-slate-700 text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    <tr>
+                        <th class="p-5">Event Name</th>
+                        <th class="p-5">Type</th>
+                        <th class="p-5 text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/50">
+                    <% events.forEach(event => { %>
+                    <tr class="hover:bg-slate-800/40 transition-colors group">
+                        <td class="p-5 font-bold text-white text-base"><%= event.title %></td>
+                        <td class="p-5">
+                            <span class="bg-blue-500/10 text-blue-400 border border-blue-500/20 px-3 py-1 rounded-lg text-xs font-black uppercase"><%= event.type %></span>
+                        </td>
+                        <td class="p-4">
+                            <div class="flex items-center justify-center gap-3">
+                                <button type="button" onclick="openEditModal('<%= event._id %>')" class="bg-purple-500/20 text-purple-400 border border-purple-500/30 hover:bg-purple-500 hover:text-white px-4 py-2 rounded-xl text-xs font-bold transition">Edit</button>
+                                
+                                <form action="/fest/events/delete/<%= event._id %>" method="POST" class="inline m-0" onsubmit="return confirm('Delete pakka?');">
+                                    <button type="submit" class="bg-red-500/20 text-red-500 border border-red-500/30 hover:bg-red-500 hover:text-white px-4 py-2 rounded-xl text-xs font-bold transition text-center">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="editModal" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+            <div class="bg-[#0f172a] p-8 rounded-[2.5rem] border border-purple-500/50 shadow-2xl w-full max-w-4xl relative">
+                
+                <button onclick="closeEditModal()" class="absolute top-6 right-6 text-slate-400 hover:text-white text-2xl">✖</button>
+
+                <h2 class="text-3xl font-black text-white mb-8 border-b border-slate-800 pb-4">✏️ Edit Event Details</h2>
+                
+                <form id="editForm" action="" method="POST" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase mb-2 block tracking-widest">Event Title</label>
+                            <input type="text" name="title" id="editTitle" class="w-full bg-[#1e293b] p-4 rounded-xl border border-slate-700 text-white outline-none focus:border-purple-500" required>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase mb-2 block tracking-widest">Participation</label>
+                            <select name="type" id="editType" class="w-full bg-[#1e293b] p-4 rounded-xl border border-slate-700 text-white outline-none focus:border-purple-500" required>
+                                <option value="solo">Solo Event</option>
+                                <option value="group">Group / Team Event</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="editLimitBox" class="hidden bg-purple-900/10 border border-purple-500/20 p-5 rounded-xl">
+                        <label class="text-xs font-bold text-purple-400 uppercase mb-2 block">Team Size Limit</label>
+                        <input type="number" name="maxParticipants" id="editMaxP" class="w-full md:w-1/2 bg-[#1e293b] p-4 rounded-xl border border-slate-700 text-white outline-none">
+                    </div>
+
+                    <div class="p-6 bg-slate-800/30 rounded-2xl border border-slate-700">
+                        <label class="text-xs font-bold text-slate-400 uppercase mb-2 block">Pricing Model</label>
+                        <select name="pricingType" id="editPricing" class="w-full bg-[#1e293b] p-4 rounded-xl border border-slate-600 text-white font-bold mb-6 outline-none" required>
+                            <option value="per_head">Standard Pricing</option>
+                            <option value="team_tiers">Dynamic Tiers</option>
+                        </select>
+
+                        <div id="editStandard">
+                            <input type="number" name="price" id="editPrice" placeholder="Price (₹)" class="w-full md:w-1/2 bg-[#1e293b] p-4 rounded-xl border border-slate-700 text-white outline-none">
+                        </div>
+
+                        <div id="editTiers" class="hidden space-y-4">
+                            <div class="flex items-center gap-4 bg-[#1e293b] p-4 rounded-xl border border-slate-700">
+                                <span class="text-slate-400 text-sm">Tier 1: Up to</span>
+                                <input type="number" name="tier1Max" id="editT1Max" class="w-20 bg-[#0f172a] p-3 rounded-lg text-white text-center font-bold">
+                                <span class="text-slate-400 text-sm">members for ₹</span>
+                                <input type="number" name="tier1Price" id="editT1Price" class="w-32 bg-[#0f172a] p-3 rounded-lg text-green-400 font-black text-center">
+                            </div>
+                            <div class="flex items-center gap-4 bg-[#1e293b] p-4 rounded-xl border border-slate-700">
+                                <span class="text-slate-400 text-sm">Tier 2: More, flat ₹</span>
+                                <input type="number" name="tier2Price" id="editT2Price" class="w-32 bg-[#0f172a] p-3 rounded-lg text-green-400 font-black text-center">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="bg-purple-600 hover:bg-purple-500 text-white px-8 py-5 rounded-xl font-black transition-all w-full text-lg shadow-xl shadow-purple-900/20">UPDATE EVENT</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const editModal = document.getElementById('editModal');
+        const editForm = document.getElementById('editForm');
+
+        // Toggle Logic
+        document.getElementById('editType').addEventListener('change', function() {
+            document.getElementById('editLimitBox').classList.toggle('hidden', this.value === 'solo');
+        });
+        document.getElementById('editPricing').addEventListener('change', function() {
+            document.getElementById('editStandard').classList.toggle('hidden', this.value === 'team_tiers');
+            document.getElementById('editTiers').classList.toggle('hidden', this.value === 'per_head');
+        });
+
+        // 🔥 AJAX FETCH & OPEN MODAL
+        async function openEditModal(id) {
+            try {
+                const res = await fetch(`/fest/events/${id}`);
+                const data = await res.json();
+
+                editForm.action = "/fest/events/edit/" + id;
+                
+                document.getElementById('editTitle').value = data.title;
+                document.getElementById('editType').value = data.type;
+                document.getElementById('editMaxP').value = data.maxParticipants || '';
+                document.getElementById('editPricing').value = data.pricingType;
+                document.getElementById('editPrice').value = data.price || '';
+                document.getElementById('editT1Max').value = data.tier1Max || '';
+                document.getElementById('editT1Price').value = data.tier1Price || '';
+                document.getElementById('editT2Price').value = data.tier2Price || '';
+
+                // Trigger UI Updates
+                document.getElementById('editType').dispatchEvent(new Event('change'));
+                document.getElementById('editPricing').dispatchEvent(new Event('change'));
+
+                editModal.classList.remove('hidden');
+                editModal.classList.add('flex');
+            } catch (err) {
+                alert("Data load nahi ho paya lala!");
+            }
+        }
+
+        function closeEditModal() {
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>

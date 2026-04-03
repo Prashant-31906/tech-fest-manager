@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Team Management | Xenathon</title>
+     <link rel="stylesheet" href="/css/style.css">
+    <style>@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700;900&display=swap'); body { font-family: 'Space Grotesk', sans-serif; }</style>
+</head>
+<body class="bg-[#020617] text-slate-200 flex min-h-screen">
+    <%- include('../partials/sidebar') %>
+    <main class="flex-1 p-8 overflow-y-auto">
+        <header class="mb-10">
+            <h1 class="text-4xl font-black text-white tracking-tight">Team Management 🛡️</h1>
+            <p class="text-slate-400">Assign roles to your fest volunteers.</p>
+        </header>
+
+        <div class="bg-[#0f172a] rounded-[2rem] border border-slate-800 overflow-hidden shadow-2xl">
+            <table class="w-full text-left whitespace-nowrap">
+                <thead class="bg-slate-800/50">
+                    <tr>
+                        <th class="p-4 text-xs font-bold text-slate-400 uppercase">Member</th>
+                        <th class="p-4 text-xs font-bold text-slate-400 uppercase">Role Status</th>
+                        <th class="p-4 text-xs font-bold text-slate-400 uppercase text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800 text-sm">
+                    <% members.forEach(member => { %>
+                        <tr class="hover:bg-slate-800/30 transition">
+                            <td class="p-4">
+                                <p class="font-bold text-white"><%= member.user.name %></p>
+                                <p class="text-[10px] text-slate-500"><%= member.user.email %></p>
+                            </td>
+                            <td class="p-4">
+                                <% if (member.role === 'core') { %>
+                                    <span class="bg-blue-600/20 text-blue-400 border border-blue-500/30 px-3 py-1 rounded-lg text-[10px] font-bold uppercase">Core Team</span>
+                                <% } else if (member.role === 'registration') { %>
+                                    <span class="bg-green-600/20 text-green-400 border border-green-500/30 px-3 py-1 rounded-lg text-[10px] font-bold uppercase">Reg Desk</span>
+                                <% } else if (member.role === 'certificate') { %>
+                                    <span class="bg-purple-600/20 text-purple-400 border border-purple-500/30 px-3 py-1 rounded-lg text-[10px] font-bold uppercase">Cert Manager</span>
+                                <% } else { %>
+                                    <span class="bg-slate-700/50 text-slate-400 border border-slate-600 px-3 py-1 rounded-lg text-[10px] font-bold uppercase">Student</span>
+                                <% } %>
+                            </td>
+                            <td class="p-4">
+                                <form action="/fest/members/update-role/<%= member.user._id %>" method="POST" class="flex justify-end gap-2">
+                                    <select name="newRole" class="bg-[#1e293b] p-2 rounded-xl border border-slate-700 text-white text-xs outline-none">
+                                        <option value="student" <%= member.role === 'student' ? 'selected' : '' %>>Student</option>
+                                        <option value="registration" <%= member.role === 'registration' ? 'selected' : '' %>>Reg Desk</option>
+                                        <option value="certificate" <%= member.role === 'certificate' ? 'selected' : '' %>>Cert Manager</option>
+                                        <option value="core" <%= member.role === 'core' ? 'selected' : '' %>>Core Team</option>
+                                    </select>
+                                    <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-[10px] font-black transition">UPDATE</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claim Tickets | Xenathon</title>
+     <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700;900&display=swap');
+        body { font-family: 'Space Grotesk', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#020617] text-slate-200 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-black text-white mb-2">Claim Your QR Ticket</h1>
+            <p class="text-slate-400 text-sm">Team: <span class="text-blue-400 font-bold"><%= reg.teamName %></span></p>
+            <p class="text-[10px] text-slate-500 uppercase tracking-widest mt-1"><%= reg.eventId.title %></p>
+        </div>
+
+        <form id="claimForm" class="bg-[#0f172a] p-8 rounded-[2.5rem] border border-slate-800 shadow-2xl space-y-6 relative overflow-hidden">
+            
+            <div id="successState" class="hidden absolute inset-0 bg-[#0f172a] rounded-[2.5rem] flex-col items-center justify-center p-8 text-center z-20 border border-green-500/30">
+                <h2 class="text-2xl font-black text-white mb-2">Ticket Ready!</h2>
+                <p class="text-slate-400 text-xs mb-6 uppercase tracking-widest">Screenshot this for entry gate</p>
+                
+                <div class="bg-white p-4 rounded-3xl mb-4 shadow-2xl shadow-blue-500/20">
+                    <div id="qrcodeBox" class="flex justify-center"></div>
+                </div>
+                
+                <div class="bg-slate-900 px-6 py-4 rounded-2xl border border-slate-700 w-full">
+                    <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Ticket ID</p>
+                    <p id="displayTicketId" class="text-2xl font-mono font-black text-blue-400 tracking-widest">TKT-XXXX</p>
+                </div>
+
+                <button type="button" onclick="location.reload()" class="mt-6 text-slate-500 text-xs font-bold hover:text-white transition underline">Claim Another Member's Ticket</button>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1">Select Participant Name</label>
+                <select id="participantId" class="w-full bg-[#1e293b] p-4 rounded-2xl border border-slate-700 focus:border-blue-500 outline-none text-white font-medium cursor-pointer" required>
+                    <option value="" disabled selected>-- Who are you? --</option>
+                    <% reg.participants.forEach((member, index) => { %>
+                        <option value="<%= member._id %>">
+                            <%= member.name %> <%= index === 0 ? '(Team Leader)' : '' %>
+                        </option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1">Verification Email</label>
+                <input type="email" id="email" placeholder="Your valid email address" class="w-full bg-[#1e293b] p-4 rounded-2xl border border-slate-700 focus:border-blue-500 outline-none text-white font-medium" required>
+                <p class="text-[10px] text-slate-500 ml-1">Your e-certificate will be sent here post-event.</p>
+            </div>
+
+            <button type="submit" id="claimBtn" class="w-full py-4 bg-blue-600 text-white font-black text-lg rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-900/20 transition active:scale-95">
+                GENERATE TICKET
+            </button>
+        </form>
+    </div>
+
+    <script>
+        const claimForm = document.getElementById('claimForm');
+        
+        if(claimForm) {
+            claimForm.onsubmit = async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('claimBtn');
+                btn.innerText = "Processing...";
+                btn.disabled = true;
+
+                const participantId = document.getElementById('participantId').value;
+                const email = document.getElementById('email').value;
+
+                try {
+                    const res = await fetch('/claim/<%= reg.teamCode %>', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ participantId, email })
+                    });
+                    
+                    const data = await res.json();
+                    
+                    if (data.success) {
+                        document.getElementById('displayTicketId').innerText = data.ticketId;
+                        
+                        document.getElementById("qrcodeBox").innerHTML = ""; 
+                        new QRCode(document.getElementById("qrcodeBox"), {
+                            text: data.ticketId, 
+                            width: 180,
+                            height: 180,
+                            colorDark : "#000000",
+                            colorLight : "#ffffff",
+                            correctLevel : QRCode.CorrectLevel.H
+                        });
+
+                        document.getElementById('successState').classList.remove('hidden');
+                        document.getElementById('successState').classList.add('flex');
+                    } else {
+                        alert(data.msg || "Network Error");
+                        btn.innerText = "GENERATE TICKET";
+                        btn.disabled = false;
+                    }
+                } catch (err) {
+                    alert("Network error lala! Try again.");
+                    btn.innerText = "GENERATE TICKET";
+                    btn.disabled = false;
+                }
+            };
+        }
+    </script>
+</body>
+</html>

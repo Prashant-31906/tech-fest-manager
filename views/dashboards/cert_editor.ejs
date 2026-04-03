@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Certificate Engine | Xenathon</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700;900&display=swap'); 
+        body { font-family: 'Space Grotesk', sans-serif; }
+        canvas { cursor: grab; max-width: 100%; height: auto; }
+        canvas:active { cursor: grabbing; }
+    </style>
+</head>
+<body class="bg-[#020617] text-slate-200 flex min-h-screen">
+    <%- include('../partials/sidebar') %>
+    <main class="flex-1 p-8 overflow-y-auto">
+        <header class="mb-8 flex justify-between items-end">
+            <div>
+                <h1 class="text-4xl font-black text-white tracking-tight">Bulk Certificate Engine 📜</h1>
+                <p class="text-slate-400">Design dynamic certificates and send mass emails with live tracking.</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="saveLayout()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl font-bold border border-slate-700 transition shadow-lg">💾 Save Layout</button>
+                <button onclick="loadLayout()" class="bg-blue-900/40 text-blue-400 hover:bg-blue-900/60 px-4 py-2 rounded-xl font-bold border border-blue-800/50 transition">📂 Load Layout</button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <div class="lg:col-span-4 space-y-6">
+                
+                <div class="bg-[#0f172a] p-6 rounded-[2rem] border border-slate-800 shadow-2xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-white">1. Assets</h2>
+                        <button onclick="clearTemplate()" class="text-xs text-red-400 hover:text-red-300 font-bold underline">Change Template</button>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-2">Blank Template (PNG/JPG)</label>
+                            <input type="file" id="templateUpload" accept="image/*" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-blue-500/20 file:text-blue-400 hover:file:bg-blue-500/30 cursor-pointer outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-widest block mb-2">Participant Data (CSV)</label>
+                            <input type="file" id="csvUpload" accept=".csv" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-purple-500/20 file:text-purple-400 hover:file:bg-purple-500/30 cursor-pointer outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[#0f172a] p-6 rounded-[2rem] border border-slate-800 shadow-2xl relative" id="toolBox" style="opacity: 0.5; pointer-events: none;">
+                    <div class="flex justify-between items-center mb-6 border-b border-slate-800 pb-4">
+                        <h2 class="text-xl font-bold text-white">2. Element Editor</h2>
+                        <button onclick="addNewField()" class="bg-green-600/20 text-green-400 hover:bg-green-600 hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition border border-green-500/30">+ Add Field</button>
+                    </div>
+
+                    <div id="elementControls" class="space-y-4 hidden">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">CSV Column Key (e.g., Name)</label>
+                            <input type="text" id="activeKey" class="w-full bg-[#1e293b] p-3 rounded-xl border border-slate-700 text-blue-400 font-bold outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Preview Text</label>
+                            <input type="text" id="activeText" class="w-full bg-[#1e293b] p-3 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Font Size</label>
+                                <input type="number" id="fontSize" min="10" max="200" class="w-full bg-[#1e293b] p-3 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Color</label>
+                                <input type="color" id="fontColor" class="w-full h-[46px] rounded-xl cursor-pointer border-none bg-transparent">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Font Family</label>
+                            <select id="fontFamily" class="w-full bg-[#1e293b] p-3 rounded-xl border border-slate-700 text-white outline-none cursor-pointer focus:border-blue-500">
+                                <option value="Arial">Arial</option>
+                                <option value="Times New Roman">Times New Roman</option>
+                                <option value="Courier New">Courier New</option>
+                                <option value="Georgia">Georgia</option>
+                                <option value="Verdana">Verdana</option>
+                            </select>
+                        </div>
+                        <button onclick="deleteActiveField()" class="w-full mt-2 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white py-3 rounded-xl text-xs font-bold transition border border-red-500/20">
+                            🗑️ Delete This Field
+                        </button>
+                    </div>
+                    <div id="noElementSelected" class="text-center py-8 text-slate-500 text-sm font-bold">Click on any text on the canvas to edit.</div>
+                </div>
+
+                <div class="space-y-4 bg-[#0f172a] p-6 rounded-[2rem] border border-slate-800 shadow-2xl">
+                    <button onclick="downloadSingle()" id="singleBtn" disabled class="w-full bg-slate-800 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-slate-700 active:scale-95 transition disabled:opacity-50 border border-slate-700">
+                        ⬇️ Download Single
+                    </button>
+                    <button id="generateBtn" disabled class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-black py-4 rounded-xl shadow-xl hover:opacity-90 active:scale-95 transition disabled:opacity-50">
+                        🚀 SEND BULK EMAILS
+                    </button>
+
+                    <div id="progressContainer" class="hidden mt-4 pt-4 border-t border-slate-700">
+                        <div class="flex justify-between text-[10px] uppercase font-bold text-slate-400 mb-2">
+                            <span id="progressText">Initializing Engine...</span>
+                            <span id="progressPercent" class="text-blue-400">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden shadow-inner border border-slate-700">
+                            <div id="progressBar" class="bg-gradient-to-r from-blue-500 to-purple-500 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="lg:col-span-8 bg-[#0f172a] p-6 rounded-[2rem] border border-slate-800 shadow-2xl overflow-hidden flex flex-col items-center justify-center min-h-[600px] relative">
+                <p id="placeholderText" class="text-slate-500 font-bold text-xl text-center">Upload a blank template image</p>
+                <div class="w-full overflow-auto flex justify-center border-2 border-dashed border-slate-700 rounded-2xl relative bg-[#020617]/50">
+                    <canvas id="certCanvas" class="hidden shadow-2xl"></canvas>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- Canvas & Core Variables ---
+        const canvas = document.getElementById('certCanvas');
+        const ctx = canvas.getContext('2d');
+        const templateUpload = document.getElementById('templateUpload');
+        const csvUpload = document.getElementById('csvUpload');
+        const generateBtn = document.getElementById('generateBtn');
+        const singleBtn = document.getElementById('singleBtn');
+        const toolBox = document.getElementById('toolBox');
+        
+        let bgImage = new Image();
+        let bgLoaded = false;
+        let elements = [];
+        let activeElement = null;
+
+        // --- Basic Functions (Image Load, Add, Delete, Save/Load, Canvas Draw) ---
+        templateUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                bgImage.onload = () => {
+                    canvas.width = bgImage.width; canvas.height = bgImage.height;
+                    bgLoaded = true;
+                    document.getElementById('placeholderText').style.display = 'none';
+                    canvas.classList.remove('hidden');
+                    toolBox.style.opacity = '1'; toolBox.style.pointerEvents = 'auto';
+                    singleBtn.disabled = false;
+                    checkBulkReady();
+                    if(elements.length === 0) {
+                        elements.push({ key: 'Name', text: '[Name]', x: canvas.width/2, y: canvas.height/2, size: 60, color: '#000000', font: 'Arial', isDragging: false });
+                    }
+                    drawCanvas();
+                }
+                bgImage.src = event.target.result;
+            }
+            reader.readAsDataURL(file);
+        });
+
+        csvUpload.addEventListener('change', checkBulkReady);
+        function checkBulkReady() { generateBtn.disabled = !(bgLoaded && csvUpload.files.length > 0); }
+
+        function clearTemplate() {
+            templateUpload.value = ""; bgLoaded = false; canvas.classList.add('hidden');
+            document.getElementById('placeholderText').style.display = 'block';
+            toolBox.style.opacity = '0.5'; toolBox.style.pointerEvents = 'none';
+            singleBtn.disabled = true; generateBtn.disabled = true;
+        }
+
+        function addNewField() {
+            const key = prompt("Enter CSV Column Name (e.g., Event):");
+            if(!key || key.trim() === '') return;
+            elements.push({ key: key.trim(), text: `[${key.trim()}]`, x: canvas.width/2, y: canvas.height/2, size: 40, color: '#000000', font: 'Arial', isDragging: false });
+            drawCanvas();
+        }
+
+        function deleteActiveField() {
+            if(!activeElement) return;
+            elements = elements.filter(el => el !== activeElement);
+            activeElement = null; updateToolboxUI(); drawCanvas();
+        }
+
+        function saveLayout() { localStorage.setItem('xenathon_cert_layout', JSON.stringify(elements)); alert("Layout Saved!"); }
+        function loadLayout() {
+            const saved = localStorage.getItem('xenathon_cert_layout');
+            if(!saved) return alert("No saved layout found.");
+            elements = JSON.parse(saved); activeElement = null; updateToolboxUI();
+            if(bgLoaded) drawCanvas(); alert("Layout Loaded!");
+        }
+
+        function downloadSingle() {
+            if(!bgLoaded) return;
+            activeElement = null; updateToolboxUI(); drawCanvas();
+            const link = document.createElement('a'); link.download = 'Xenathon_Certificate.png'; link.href = canvas.toDataURL('image/png'); link.click();
+        }
+
+        function drawCanvas() {
+            if(!bgLoaded) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(bgImage, 0, 0, canvas.width, canvas.height);
+            elements.forEach(el => {
+                ctx.font = `bold ${el.size}px ${el.font || 'Arial'}`; ctx.fillStyle = el.color; ctx.textAlign = "center";
+                if (activeElement === el) {
+                    ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 4; ctx.setLineDash([15, 15]);
+                    const metrics = ctx.measureText(el.text); const height = parseInt(el.size);
+                    ctx.strokeRect(el.x - metrics.width/2 - 20, el.y - height + 10, metrics.width + 40, height + 20); ctx.setLineDash([]);
+                }
+                ctx.fillText(el.text, el.x, el.y);
+            });
+        }
+
+        function getMousePos(evt) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: (evt.clientX - rect.left) * (canvas.width / rect.width), y: (evt.clientY - rect.top) * (canvas.height / rect.height) };
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            const pos = getMousePos(e); activeElement = null;
+            for(let i = elements.length - 1; i >= 0; i--) {
+                let el = elements[i]; ctx.font = `bold ${el.size}px ${el.font || 'Arial'}`;
+                let width = ctx.measureText(el.text).width; let height = parseInt(el.size);
+                if (pos.x >= el.x - width/2 - 20 && pos.x <= el.x + width/2 + 20 && pos.y >= el.y - height && pos.y <= el.y + 20) {
+                    el.isDragging = true; activeElement = el; break;
+                }
+            }
+            updateToolboxUI(); drawCanvas();
+        });
+        canvas.addEventListener('mousemove', (e) => { if (activeElement && activeElement.isDragging) { const pos = getMousePos(e); activeElement.x = pos.x; activeElement.y = pos.y; drawCanvas(); } });
+        canvas.addEventListener('mouseup', () => { if (activeElement) activeElement.isDragging = false; });
+
+        function updateToolboxUI() {
+            if(activeElement) {
+                document.getElementById('elementControls').classList.remove('hidden'); document.getElementById('noElementSelected').classList.add('hidden');
+                document.getElementById('activeKey').value = activeElement.key; 
+                document.getElementById('activeText').value = activeElement.text;
+                document.getElementById('fontSize').value = activeElement.size; 
+                document.getElementById('fontColor').value = activeElement.color; 
+                document.getElementById('fontFamily').value = activeElement.font || 'Arial';
+            } else {
+                document.getElementById('elementControls').classList.add('hidden'); document.getElementById('noElementSelected').classList.remove('hidden');
+            }
+        }
+
+        // --- FIXED: Explicit and Bulletproof Event Listeners ---
+        document.getElementById('activeKey').addEventListener('input', (e) => { if(activeElement) { activeElement.key = e.target.value; drawCanvas(); } });
+        document.getElementById('activeText').addEventListener('input', (e) => { if(activeElement) { activeElement.text = e.target.value; drawCanvas(); } });
+        document.getElementById('fontSize').addEventListener('input', (e) => { if(activeElement) { activeElement.size = e.target.value; drawCanvas(); } });
+        document.getElementById('fontColor').addEventListener('input', (e) => { if(activeElement) { activeElement.color = e.target.value; drawCanvas(); } });
+        document.getElementById('fontFamily').addEventListener('change', (e) => { if(activeElement) { activeElement.font = e.target.value; drawCanvas(); } });
+
+        // --- BULK GENERATE WITH LIVE PROGRESS STREAMING ---
+        generateBtn.addEventListener('click', async () => {
+            const template = templateUpload.files[0];
+            const csv = csvUpload.files[0];
+
+            if (!template || !csv || elements.length === 0) return alert("Upload valid files and add at least one text field.");
+            if (!confirm("Are you sure? We will start blasting emails right now!")) return;
+
+            generateBtn.classList.add('hidden');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const progressPercent = document.getElementById('progressPercent');
+            
+            progressContainer.classList.remove('hidden');
+            activeElement = null; drawCanvas(); 
+
+            const formData = new FormData();
+            formData.append('template', template);
+            formData.append('csvfile', csv);
+            formData.append('config', JSON.stringify(elements));
+
+            try {
+                const res = await fetch('/certificates/generate', { method: 'POST', body: formData });
+                
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+                let totalMails = 0;
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value, { stream: true });
+                    const lines = chunk.split('\n').filter(line => line.trim() !== '');
+
+                    for (let line of lines) {
+                        try {
+                            const data = JSON.parse(line);
+                            
+                            if (data.type === 'start') {
+                                totalMails = data.total;
+                                progressText.innerText = `Found ${totalMails} valid emails. Starting Engine...`;
+                            } 
+                            else if (data.type === 'progress') {
+                                const percent = Math.round((data.sent / totalMails) * 100);
+                                progressBar.style.width = percent + '%';
+                                progressPercent.innerText = percent + '%';
+                                progressText.innerText = `Sent to ${data.email} (${data.sent}/${totalMails})`;
+                            } 
+                            else if (data.type === 'complete') {
+                                progressText.innerText = "All Certificates Sent!";
+                                progressText.classList.add('text-green-400');
+                                progressBar.classList.replace('from-blue-500', 'from-green-500');
+                                progressBar.classList.replace('to-purple-500', 'to-green-400');
+                                alert(`Boom! 🚀 Delivered ${data.totalSent} certificates flawlessly.`);
+                                setTimeout(() => { window.location.reload(); }, 3000);
+                            } 
+                            else if (data.type === 'error') {
+                                alert("Server Error: " + data.msg);
+                                window.location.reload();
+                            }
+                        } catch(e) { console.error("Parse error on chunk", e); }
+                    }
+                }
+            } catch (err) {
+                alert("Network Disconnected!");
+                window.location.reload();
+            }
+        });
+    </script>
+</body>
+</html>

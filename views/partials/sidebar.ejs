@@ -1,0 +1,51 @@
+<link rel="stylesheet" href="/css/style.css">
+<aside class="w-64 bg-[#0f172a] border-r border-slate-800 flex flex-col h-screen sticky top-0">
+    <div class="p-6">
+        <h2 class="text-xl font-black text-white tracking-tighter">FestManager <span class="text-blue-500 text-xs">PRO</span></h2>
+    </div>
+    
+    <nav class="flex-1 px-4 space-y-2 mt-4">
+        <p class="text-[10px] text-slate-500 font-bold uppercase px-4 mb-2">Menu</p>
+        
+        <a href="/dashboard" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 rounded-xl transition">
+            <span class="mr-3">📊</span> Dashboard
+        </a>
+
+        <% if (user.role === 'core') { %>
+            <a href="/fest/manage-users" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 rounded-xl transition">
+                <span class="mr-3">👥</span> Committee
+            </a>
+            <a href="/fest/events" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 rounded-xl transition">
+                <span class="mr-3">⚡</span> Event Engine
+            </a>
+            <a href="/fest/analytics" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 rounded-xl transition">
+                <span class="mr-3">💰</span> Revenue
+            </a>
+        <% } %>
+
+        <% if (user.role === 'registration' || user.role === 'core') { %>
+            <a href="/fest/scanner" class="flex items-center px-4 py-3 hover:bg-slate-800 rounded-xl transition font-bold text-blue-400">
+                <span class="mr-3">📷</span> QR Scanner
+            </a>
+        <% } %>
+
+        <% if (user.role === 'core' || user.role === 'certificate') { %>
+    <a href="/certificates/editor" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+        <span>📜</span>
+        <span class="font-bold">Certificates</span>
+    </a>
+<% } %>
+
+    </nav>
+
+    <div class="p-4 border-t border-slate-800">
+        <div class="flex items-center p-2 bg-slate-800/50 rounded-2xl mb-4">
+            <img src="<%= user.image %>" class="w-8 h-8 rounded-full mr-3 border border-slate-600">
+            <div class="overflow-hidden">
+                <p class="text-xs font-bold text-white truncate"><%= user.displayName %></p>
+                <p class="text-[10px] text-blue-500 uppercase"><%= user.role %></p>
+            </div>
+        </div>
+        <a href="/auth/logout" class="block text-center py-2 text-xs text-red-400 hover:text-red-300 font-bold">Logout</a>
+    </div>
+</aside>

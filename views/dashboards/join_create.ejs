@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Started | TechFest</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+    <div class="max-w-4xl w-full mx-auto p-6">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-10">Welcome, <%= user.displayName %>! Kya plan hai aaj?</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-blue-600">
+                <h2 class="text-2xl font-bold mb-4">Organize a Fest</h2>
+                <p class="text-gray-600 mb-6">Naya tech fest shuru karo aur core organizer bano.</p>
+                <form action="/fest/create" method="POST" class="space-y-4">
+                    <input type="text" name="festName" placeholder="Fest Name (e.g. Advitya)" class="w-full p-3 border rounded-lg focus:outline-blue-500" required>
+                    <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition">Create Fest</button>
+                </form>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-green-600">
+                <h2 class="text-2xl font-bold mb-4">Join a Fest</h2>
+                <p class="text-gray-600 mb-6">Apne college ke existing fest ki ID daal kar join karo.</p>
+                <form action="/fest/join" method="POST" class="space-y-4">
+                    <input type="text" name="festId" placeholder="Enter 6-digit Fest ID" class="w-full p-3 border rounded-lg focus:outline-green-500" required>
+                    <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition">Join Now</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
